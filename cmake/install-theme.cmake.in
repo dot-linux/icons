@@ -1,9 +1,9 @@
-set(_cutefish_source_dir "@CMAKE_CURRENT_SOURCE_DIR@")
-set(_cutefish_install_root
-    "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/@CUTEFISH_ICON_INSTALL_DIR@")
-set(_cutefish_theme_name "@CUTEFISH_THEME_NAME@")
+set(_dot_source_dir "@CMAKE_CURRENT_SOURCE_DIR@")
+set(_dot_install_root
+    "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/@DOT_ICON_INSTALL_DIR@")
+set(_dot_theme_name "@DOT_THEME_NAME@")
 
-function(_cutefish_copy_contents source_dir destination_dir)
+function(_dot_copy_contents source_dir destination_dir)
   file(MAKE_DIRECTORY "${destination_dir}")
   file(GLOB _source_entries RELATIVE "${source_dir}" "${source_dir}/*")
   foreach(_source_entry IN LISTS _source_entries)
@@ -13,7 +13,7 @@ function(_cutefish_copy_contents source_dir destination_dir)
     set(_source_path "${source_dir}/${_source_entry}")
     set(_destination_path "${destination_dir}/${_source_entry}")
     if(IS_DIRECTORY "${_source_path}" AND NOT IS_SYMLINK "${_source_path}")
-      _cutefish_copy_contents("${_source_path}" "${_destination_path}")
+      _dot_copy_contents("${_source_path}" "${_destination_path}")
     else()
       file(REMOVE_RECURSE "${_destination_path}")
       message(STATUS "Installing: ${_destination_path}")
@@ -22,10 +22,10 @@ function(_cutefish_copy_contents source_dir destination_dir)
   endforeach()
 endfunction()
 
-function(_cutefish_copy_index destination_dir variant_name)
-  file(READ "${_cutefish_source_dir}/src/index.theme" _index_theme)
+function(_dot_copy_index destination_dir variant_name)
+  file(READ "${_dot_source_dir}/src/index.theme" _index_theme)
   string(REPLACE
-    "Name=${_cutefish_theme_name}"
+    "Name=${_dot_theme_name}"
     "Name=${variant_name}"
     _index_theme
     "${_index_theme}"
@@ -33,23 +33,23 @@ function(_cutefish_copy_index destination_dir variant_name)
   file(WRITE "${destination_dir}/index.theme" "${_index_theme}")
 endfunction()
 
-function(_cutefish_create_symlink target link_name)
+function(_dot_create_symlink target link_name)
   file(CREATE_LINK "${target}" "${link_name}" SYMBOLIC)
 endfunction()
 
-function(_cutefish_create_scaled_links theme_dir)
+function(_dot_create_scaled_links theme_dir)
   foreach(_directory IN ITEMS
       actions apps devices emblems mimetypes places status)
-    _cutefish_create_symlink(
+    _dot_create_symlink(
       "${_directory}" "${theme_dir}/${_directory}@2x"
     )
-    _cutefish_create_symlink(
+    _dot_create_symlink(
       "${_directory}" "${theme_dir}/${_directory}@3x"
     )
   endforeach()
 endfunction()
 
-function(_cutefish_update_cache theme_dir)
+function(_dot_update_cache theme_dir)
   find_program(_gtk_update_icon_cache gtk-update-icon-cache)
   if(_gtk_update_icon_cache)
     execute_process(
@@ -65,29 +65,29 @@ function(_cutefish_update_cache theme_dir)
   endif()
 endfunction()
 
-set(_cutefish_theme "${_cutefish_install_root}/${_cutefish_theme_name}")
+set(_dot_theme "${_dot_install_root}/${_dot_theme_name}")
 
-message(STATUS "Installing Cutefish icon theme to ${_cutefish_install_root}")
+message(STATUS "Installing Dot icon theme to ${_dot_install_root}")
 
 foreach(_stale IN ITEMS "" "-Light" "-Dark")
-  file(REMOVE_RECURSE "${_cutefish_theme}${_stale}")
+  file(REMOVE_RECURSE "${_dot_theme}${_stale}")
 endforeach()
 
-file(MAKE_DIRECTORY "${_cutefish_theme}")
-_cutefish_copy_index("${_cutefish_theme}" "${_cutefish_theme_name}")
+file(MAKE_DIRECTORY "${_dot_theme}")
+_dot_copy_index("${_dot_theme}" "${_dot_theme_name}")
 foreach(_directory IN ITEMS
     actions apps devices emblems mimetypes places status)
-  _cutefish_copy_contents(
-    "${_cutefish_source_dir}/src/${_directory}"
-    "${_cutefish_theme}/${_directory}"
+  _dot_copy_contents(
+    "${_dot_source_dir}/src/${_directory}"
+    "${_dot_theme}/${_directory}"
   )
 endforeach()
 foreach(_directory IN ITEMS
     actions apps devices emblems mimetypes places status)
-  _cutefish_copy_contents(
-    "${_cutefish_source_dir}/links/${_directory}"
-    "${_cutefish_theme}/${_directory}"
+  _dot_copy_contents(
+    "${_dot_source_dir}/links/${_directory}"
+    "${_dot_theme}/${_directory}"
   )
 endforeach()
-_cutefish_create_scaled_links("${_cutefish_theme}")
-_cutefish_update_cache("${_cutefish_theme}")
+_dot_create_scaled_links("${_dot_theme}")
+_dot_update_cache("${_dot_theme}")

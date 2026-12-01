@@ -1,4 +1,4 @@
-# Cutefish Icon Theme
+# Dot Icon Theme
 
 Based on [Colloid-icon-theme](https://github.com/vinceliuice/Colloid-icon-theme).
 
@@ -9,5 +9,5 @@ cmake -S . -B build
 sudo cmake --install build
 ```
 
-The theme installs as `Cutefish` under `/usr/share/icons`; set
+The theme installs as `Dot` under `/usr/share/icons`; set
 `CMAKE_INSTALL_PREFIX` to choose another prefix.
